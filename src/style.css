@@ -42,7 +42,8 @@ input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { -webkit-app
 
 /* 售價與結果 */
 .prices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
-.prices label { display: grid; gap: 4px; }
+.price { display: grid; gap: 6px; align-content: start; }
+.price .money small { flex: none; }
 .money { display: flex; align-items: center; gap: 6px; }
 .money input { width: 100%; min-width: 0; }
 .big { margin: 4px 0 0; font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }

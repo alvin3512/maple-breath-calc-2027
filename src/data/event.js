@@ -18,7 +18,7 @@ export const ZODIACS = [
   { name: '蛇', chance: 29.25 },
 ];
 
-// price：預設售價（元），使用者可以在頁面上改
+// price：預設現金售價（元），拍賣售價預設留空，使用者可以在頁面上改
 // need：需要幾種不同的生肖（3／6／9／12 來自玩家整理，請以遊戲內為準）
 export const BOXES = [
   { name: '小吉', need: 3, price: 50, rewards: ['閃炫方塊', '結合方塊', '恢復方塊'] },
@@ -33,18 +33,21 @@ export const COST_RULES = {
   singlePoints: 30, // 單抽要幾點數（抽數不是 10 的倍數時，零頭用單抽）
   readerPoints: 105, // 讀卡機優惠：100 元得到幾點數
   vipPerMaple: 300, // 幾 VIP 點數換 1 楓葉點數
-  // perPoint：每花 1 點數得到幾 VIP 點數
+  mesoPerTrade: 10, // 楓葉點數每次換到幾億楓幣（單位「億」是推測的，待確認）
+  // perPoint：每花 1 點數得到幾 VIP 點數（「無」和銀牌相同，是刻意的）
+  // auctionFee：拍賣手續費（%）
   vipLevels: [
-    { id: 'none', name: '無', perPoint: 20 },
-    { id: 'silver', name: '銀牌', perPoint: 20 },
-    { id: 'gold', name: '金牌', perPoint: 30 },
-    { id: 'diamond', name: '鑽石', perPoint: 40 },
-    { id: 'royal', name: '皇家', perPoint: 50 },
+    { id: 'none', name: '無', perPoint: 20, auctionFee: 5 },
+    { id: 'silver', name: '銀牌', perPoint: 20, auctionFee: 5 },
+    { id: 'gold', name: '金牌', perPoint: 30, auctionFee: 3 },
+    { id: 'diamond', name: '鑽石', perPoint: 40, auctionFee: 3 },
+    { id: 'royal', name: '皇家', perPoint: 50, auctionFee: 3 },
   ],
 };
 
 // 儲值與 VIP 的預設選項
-export const DEFAULT_SETTINGS = { highRisk: false, gashRate: 93, cardReader: false, vip: 'none', mapleValue: 0.8 };
+// maplePerTrade：幾楓葉點數換 mesoPerTrade 億楓幣；mesoPerCash：幾萬楓幣換 1 元
+export const DEFAULT_SETTINGS = { highRisk: false, gashRate: 93, cardReader: false, vip: 'none', maplePerTrade: 54, mesoPerCash: 2500 };
 
 // 模擬設定
 export const SIMULATION = { samples: 10000, timeLimit: 60000 }; // 模擬次數、最多跑幾毫秒

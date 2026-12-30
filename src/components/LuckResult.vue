@@ -52,9 +52,10 @@ function start() {
   });
 }
 
-// 抽數或售價改變就重新模擬；等 0.3 秒，避免打字時每按一下就跑一次
+// 抽數或實際售價改變才重新模擬。售價串成文字來比較，只改花費時文字沒變，就不會重跑。
+// 等 0.3 秒，避免打字時每按一下就跑一次
 watch(
-  [() => props.draws, () => props.boxes, seed],
+  [() => props.draws, () => props.boxes.map((box) => box.price).join(), seed],
   () => {
     stop();
     failed.value = false;

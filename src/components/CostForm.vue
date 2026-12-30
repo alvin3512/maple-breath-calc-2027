@@ -46,11 +46,18 @@ const money = (n) => n.toLocaleString(undefined, { maximumFractionDigits: 1 });
         </div>
       </fieldset>
 
-      <label v-if="settings.vip !== 'none'" class="field">
-        <span>1 楓葉點數約等於</span>
+      <label class="field">
+        <span>幾楓葉點數換 {{ COST_RULES.mesoPerTrade }} 億楓幣</span>
         <span class="money">
-          <input type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="0" :value="settings.mapleValue" @input="setNumber('mapleValue', $event.target.value, 100)" />
-          元
+          <input type="number" inputmode="decimal" min="0" max="100000" step="any" placeholder="不計算" :value="settings.maplePerTrade" @input="setNumber('maplePerTrade', $event.target.value, 100000)" />
+          點
+        </span>
+      </label>
+      <label class="field">
+        <span>幾楓幣換 1 元</span>
+        <span class="money">
+          <input type="number" inputmode="decimal" min="0" max="1000000" step="any" placeholder="不計算" :value="settings.mesoPerCash" @input="setNumber('mesoPerCash', $event.target.value, 1000000)" />
+          萬
         </span>
       </label>
     </div>

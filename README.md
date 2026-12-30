@@ -23,7 +23,7 @@ npm run dev
 3. `src/components/PriceForm.vue`：`v-for`、`v-model`
 4. `src/components/ExpectedTable.vue`：`props`、`computed`
 5. `src/components/LuckResult.vue`：`watch`，以及把工作交給背景執行
-6. `src/lib/cost.js`：儲值優惠與 VIP 回饋
+6. `src/lib/cost.js`：儲值優惠、VIP 回饋與箱子實拿價格
 7. `src/lib/exchange.js`：最賺的兌換方式
 8. `src/lib/simulate.js`、`src/lib/simulate.worker.js`：模擬抽取
 9. `src/lib/expected.js`：第一次湊齊的期望值與機率
