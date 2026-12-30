@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { BOXES, ZODIACS } from '../src/data/event.js';
+import { pickTop, simulate } from '../src/lib/simulate.js';
+
+const probs = ZODIACS.map((z) => z.chance / 100);
+
+test('模擬平均接近精確值：抽 3 次換到小吉', () => {
+  let chance = 0;
+  for (let i = 0; i < 12; i++) for (let j = 0; j < i; j++) for (let k = 0; k < j; k++) chance += 6 * probs[i] * probs[j] * probs[k];
+  const { results } = simulate({ probs, boxes: BOXES, draws: 3, samples: 50000 });
+  const average = results.reduce((sum, r) => sum + r.total, 0) / results.length;
+  assert.ok(Math.abs(average - chance * 50) < 0.5);
+});
+
+test('結果由好到壞排序，每人剛好抽 draws 次', () => {
+  const { results, finished } = simulate({ probs, boxes: BOXES, draws: 200, samples: 1000 });
+  assert.equal(finished, true);
+  results.forEach((r, i) => {
+    assert.equal(r.counts.reduce((a, b) => a + b), 200);
+    if (i) assert.ok(results[i - 1].total >= r.total);
+  });
+});
+
+test('超過時間就提早停止', () => {
+  const { results, finished } = simulate({ probs, boxes: BOXES, draws: 1000, samples: 1e9, timeLimit: 50 });
+  assert.equal(finished, false);
+  assert.ok(results.length > 0);
+});
+
+test('取出前 10%、前 50%', () => {
+  const list = Array.from({ length: 100 }, (_, i) => i + 1);
+  assert.equal(pickTop(list, 0.1), 10);
+  assert.equal(pickTop(list, 0.5), 50);
+});
