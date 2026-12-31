@@ -1,30 +1,32 @@
 // 活動資料都放這裡。官方公布新機率時，只要改這個檔案。
+// 機率與獎勵來源：https://maplestory-event.beanfun.com/eventad/eventad?eventadid=16019
 
-export const EVENT_LABEL = '2027/01/01～2027/01/13 活動機率';
+export const EVENT_LABEL = '2027/01/01～2027/01/12 活動機率';
 
 // chance 的單位是 %，全部加起來要等於 100
+// 順序不要隨便改：「抽完換算」是照這個順序儲存使用者填的數量（見 App.vue 的 breath-owned-2027）
 export const ZODIACS = [
-  { name: '馬', chance: 0.15 },
-  { name: '羊', chance: 0.2 },
-  { name: '猴', chance: 0.25 },
-  { name: '雞', chance: 0.8 },
-  { name: '狗', chance: 0.9 },
-  { name: '豬', chance: 1 },
-  { name: '鼠', chance: 2.5 },
-  { name: '牛', chance: 3 },
-  { name: '虎', chance: 3.5 },
-  { name: '兔', chance: 29.2 },
-  { name: '龍', chance: 29.25 },
-  { name: '蛇', chance: 29.25 },
+  { name: '羊', chance: 0.22 },
+  { name: '猴', chance: 0.26 },
+  { name: '雞', chance: 0.3 },
+  { name: '狗', chance: 0.8 },
+  { name: '豬', chance: 0.9 },
+  { name: '鼠', chance: 1 },
+  { name: '牛', chance: 2.5 },
+  { name: '虎', chance: 3 },
+  { name: '兔', chance: 3.5 },
+  { name: '龍', chance: 29.14 },
+  { name: '蛇', chance: 29.19 },
+  { name: '馬', chance: 29.19 },
 ];
 
 // price：預設現金售價（元），拍賣售價預設留空，使用者可以在頁面上改
 // need：需要幾種不同的生肖（3／6／9／12 來自玩家整理，請以遊戲內為準）
 export const BOXES = [
-  { name: '小吉', need: 3, price: 50, rewards: ['閃炫方塊', '結合方塊', '恢復方塊'] },
+  { name: '小吉', need: 3, price: 50, rewards: ['閃炫方塊', '結合方塊', '恢復附加方塊'] },
   { name: '中吉', need: 6, price: 70, rewards: ['高級自定義皮膚變更券交換券', '彩色稜鏡Pro交換券', '自定義混色染髮券'] },
   { name: '大吉', need: 9, price: 600, rewards: ['魔法賦予第3階段賦予卷軸', '魔法靈氣60個交換券', '魔法靈氣30個交換券'] },
-  { name: '超越', need: 12, price: 700, rewards: ['輪迴碑石', '小雪人武器選擇券', '迷宮主人動態名牌/聊天戒指'] },
+  { name: '超越', need: 12, price: 700, rewards: ['輪迴碑石', '小雪人武器選擇券', '迷宮主人名牌/聊天戒指交換券'] },
 ];
 
 // 儲值與 VIP 規則

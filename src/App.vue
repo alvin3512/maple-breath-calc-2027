@@ -54,8 +54,10 @@ const prices = ref(load('breath-prices', BOXES.map((box) => box.price)));
 const auctionPrices = ref(load('breath-auction-prices', BOXES.map(() => '')));
 const settings = ref({ ...DEFAULT_SETTINGS, ...loadSettings() });
 const draws = ref(load('breath-draws', [100])[0] || 0);
-const owned = ref(load('breath-owned', ZODIACS.map(() => 0), Number.isInteger));
-watch(owned, (value) => save('breath-owned', value));
+// 舊紀錄 breath-owned 的順序是「馬」排第一，現在排最後，所以把第一個移到最後面
+const [oldHorse, ...oldOthers] = load('breath-owned', ZODIACS.map(() => 0), Number.isInteger);
+const owned = ref(load('breath-owned-2027', [...oldOthers, oldHorse], Number.isInteger));
+watch(owned, (value) => save('breath-owned-2027', value));
 watch(prices, (value) => save('breath-prices', value));
 watch(auctionPrices, (value) => save('breath-auction-prices', value));
 watch(settings, (value) => save('breath-settings', value));

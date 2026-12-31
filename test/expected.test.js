@@ -12,20 +12,20 @@ test('兩種各半：平均 3 抽集滿', () => close(expectedDraws([0.5, 0.5], 
 
 // 換成新一年的機率後，下面兩個測試的數字也要更新
 test('從零開始的平均抽數', () => {
-  const answers = [4.508, 32.2205, 135.2665, 982.1493];
+  const answers = [4.4972, 31.4645, 124.5137, 733.2704];
   BOXES.forEach((box, i) => close(expectedDraws(probs, box.need), answers[i]));
 });
 
 test('集滿 12 種的機率', () => {
-  close(chanceWithin(probs, 12, 500), 0.2294);
-  close(chanceWithin(probs, 12, 1000), 0.6167);
-  assert.equal(drawsForChance(probs, 12, 0.5), 826);
+  close(chanceWithin(probs, 12, 500), 0.3638);
+  close(chanceWithin(probs, 12, 1000), 0.7823);
+  assert.equal(drawsForChance(probs, 12, 0.5), 623);
 });
 
-test('只缺馬：平均 1/0.0015 抽', () => {
+test('只缺羊：平均 1/0.0022 抽', () => {
   const owned = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-  close(expectedDraws(probs, 12, owned), 1 / 0.0015);
-  close(chanceWithin(probs, 12, 100, owned), 1 - 0.9985 ** 100, 1e-9);
+  close(expectedDraws(probs, 12, owned), 1 / 0.0022);
+  close(chanceWithin(probs, 12, 100, owned), 1 - 0.9978 ** 100, 1e-9);
 });
 
 test('平均抽數等於各次「還沒湊到」機率的總和（兩種算法互相驗證）', () => {
