@@ -7,7 +7,7 @@ import ExpectedTable from './components/ExpectedTable.vue';
 import LuckResult from './components/LuckResult.vue';
 import PriceForm from './components/PriceForm.vue';
 import { BOXES, COST_RULES, DEFAULT_SETTINGS, EVENT_LABEL } from './data/event.js';
-import { bestSale, pointsFor, tenPullCost } from './lib/cost.js';
+import { auctionIncome, bestSale, pointsFor, tenPullCost } from './lib/cost.js';
 
 // 讀取上次輸入的內容；格式不對或瀏覽器不給存就用預設值
 function load(key, fallback) {
@@ -53,7 +53,11 @@ watch(draws, (value) => save('breath-draws', [value]));
 // 由上面的資料推算出來的，用 computed
 // boxes 的 price 是實拿金額：現金和拍賣取高的，拍賣已扣手續費
 const boxes = computed(() =>
-  BOXES.map((box, i) => ({ ...box, ...bestSale(prices.value[i], auctionPrices.value[i], settings.value, COST_RULES) })),
+  BOXES.map((box, i) => ({
+    ...box,
+    ...bestSale(prices.value[i], auctionPrices.value[i], settings.value, COST_RULES),
+    auctionCash: auctionIncome(auctionPrices.value[i], settings.value, COST_RULES), // 拍賣換算成現金，只用來顯示
+  })),
 );
 const fee = computed(() => COST_RULES.vipLevels.find((level) => level.id === settings.value.vip)?.auctionFee ?? 0);
 const cost = computed(() => tenPullCost(settings.value, COST_RULES));

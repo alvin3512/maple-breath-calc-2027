@@ -32,15 +32,20 @@ export function tenPullCost(settings, { points, readerPoints, vipLevels, vipPerM
   return { cash, maplePoints, rebate, net: cash - rebate };
 }
 
+/** 拍賣賣 auctionPrice 億楓幣，扣掉手續費後換成現金是幾元 */
+export function auctionIncome(auctionPrice, settings, { vipLevels }) {
+  const level = vipLevels.find((item) => item.id === settings.vip);
+  return numberOr(auctionPrice, 0) * (1 - (level?.auctionFee ?? 0) / 100) * cashPerYi(settings);
+}
+
 /**
  * 一個箱子賣掉實拿幾元，自動選拿比較多的管道。
  * cashPrice 是現金售價（元），auctionPrice 是拍賣售價（億楓幣，要扣手續費），空白代表不走這個管道。
  * 回傳 { price, channel }，channel 是 'cash'、'auction' 或 null（不賣）
  */
-export function bestSale(cashPrice, auctionPrice, settings, { vipLevels }) {
-  const level = vipLevels.find((item) => item.id === settings.vip);
+export function bestSale(cashPrice, auctionPrice, settings, rules) {
   const cash = numberOr(cashPrice, 0);
-  const auction = numberOr(auctionPrice, 0) * (1 - (level?.auctionFee ?? 0) / 100) * cashPerYi(settings);
+  const auction = auctionIncome(auctionPrice, settings, rules);
   if (cash <= 0 && auction <= 0) return { price: 0, channel: null };
   return auction > cash ? { price: auction, channel: 'auction' } : { price: cash, channel: 'cash' };
 }

@@ -20,23 +20,32 @@ const money = (n) => n.toLocaleString(undefined, { maximumFractionDigits: 1 });
 <template>
   <section>
     <h2>箱子售價</h2>
-    <p class="hint">會自動選實拿較多的管道，拍賣已扣 {{ fee }}% 手續費。兩個都留空代表不賣，計算時就不會換這種箱子。</p>
+    <p class="hint">兩種賣法可以只填一種，都填會自動採用實拿較多的；都留空就不換這種箱子。拍賣換算成現金時，已扣 {{ fee }}% 手續費。</p>
     <div class="prices">
-      <div v-for="(box, index) in BOXES" :key="box.name" class="price">
-        <span>{{ box.name }} <small>{{ box.need }} 種</small></span>
-        <label class="money">
-          <small>現金</small>
-          <input type="number" inputmode="decimal" min="0" step="any" placeholder="不賣" :aria-label="`${box.name}現金售價（元）`" :value="cash[index]" @input="cash = replaceAt(cash, index, $event.target.value)" />
-          元
+      <fieldset v-for="(box, index) in BOXES" :key="box.name" class="price">
+        <legend><strong>{{ box.name }}</strong> <small>{{ box.need }} 種</small></legend>
+
+        <label class="option" :class="{ chosen: boxes[index].channel === 'cash' }">
+          <span class="option-head"><small>選項 1</small><small v-if="boxes[index].channel === 'cash'" class="tag">✓ 採用</small></span>
+          <span>直接賣（現金）</span>
+          <span class="money">
+            <input type="number" inputmode="decimal" min="0" step="any" placeholder="不賣" :value="cash[index]" @input="cash = replaceAt(cash, index, $event.target.value)" />
+            元
+          </span>
         </label>
-        <label class="money">
-          <small>拍賣</small>
-          <input type="number" inputmode="decimal" min="0" step="any" placeholder="不賣" :aria-label="`${box.name}拍賣售價（億楓幣）`" :value="auction[index]" @input="auction = replaceAt(auction, index, $event.target.value)" />
-          億
+
+        <label class="option" :class="{ chosen: boxes[index].channel === 'auction' }">
+          <span class="option-head"><small>選項 2</small><small v-if="boxes[index].channel === 'auction'" class="tag">✓ 採用</small></span>
+          <span>丟拍賣（楓幣）</span>
+          <span class="money">
+            <input type="number" inputmode="decimal" min="0" step="any" placeholder="不賣" :value="auction[index]" @input="auction = replaceAt(auction, index, $event.target.value)" />
+            億
+          </span>
+          <small v-if="!auction[index]">填楓幣售價，自動換算</small>
+          <small v-else-if="!boxes[index].auctionCash">請先填上方的賣幣價格</small>
+          <span v-else>實拿 <strong>{{ money(boxes[index].auctionCash) }}</strong> 元</span>
         </label>
-        <small v-if="boxes[index].channel">{{ boxes[index].channel === 'auction' ? '拍賣' : '現金' }}實拿 {{ money(boxes[index].price) }} 元</small>
-        <small v-else>不換這種箱子</small>
-      </div>
+      </fieldset>
     </div>
   </section>
 </template>

@@ -47,18 +47,18 @@ const money = (n) => n.toLocaleString(undefined, { maximumFractionDigits: 1 });
       </fieldset>
 
       <label class="field">
-        <span>幾楓葉點數換 {{ COST_RULES.mesoPerTrade }} 億楓幣</span>
-        <span class="money">
+        <span class="money rate">
           <input type="number" inputmode="decimal" min="0" max="100000" step="any" placeholder="不計算" :value="settings.maplePerTrade" @input="setNumber('maplePerTrade', $event.target.value, 100000)" />
-          點
+          楓葉點數換 {{ COST_RULES.mesoPerTrade }} 億楓幣
         </span>
+        <small>楓幣商城</small>
       </label>
       <label class="field">
-        <span>幾楓幣換 1 元</span>
-        <span class="money">
+        <span class="money rate">
           <input type="number" inputmode="decimal" min="0" max="1000000" step="any" placeholder="不計算" :value="settings.mesoPerCash" @input="setNumber('mesoPerCash', $event.target.value, 1000000)" />
-          萬
+          萬楓幣換 1 元
         </span>
+        <small>賣幣價格</small>
       </label>
     </div>
 

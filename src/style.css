@@ -42,10 +42,14 @@ input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { -webkit-app
 
 /* 售價與結果 */
 .prices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
-.price { display: grid; gap: 6px; align-content: start; }
-.price .money small { flex: none; }
+.price { display: grid; gap: 8px; align-content: start; }
+.option { display: grid; gap: 4px; align-content: start; padding: 8px; border: 1px solid var(--line); border-radius: 8px; font-size: 0.9rem; }
+.option.chosen { border-color: var(--gain); }
+.option-head { display: flex; justify-content: space-between; }
+.tag { color: var(--gain); font-weight: 600; }
 .money { display: flex; align-items: center; gap: 6px; }
 .money input { width: 100%; min-width: 0; }
+.money.rate input { width: 5.5em; flex: none; }
 .big { margin: 4px 0 0; font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .cases { display: grid; gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
 .case { padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; }

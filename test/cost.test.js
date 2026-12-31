@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { COST_RULES, DEFAULT_SETTINGS } from '../src/data/event.js';
-import { bestSale, pointsFor, tenPullCost } from '../src/lib/cost.js';
+import { auctionIncome, bestSale, pointsFor, tenPullCost } from '../src/lib/cost.js';
 
 const costWith = (changes) => tenPullCost({ ...DEFAULT_SETTINGS, ...changes }, COST_RULES);
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.01, `${actual} ≠ ${expected}`);
@@ -36,6 +36,9 @@ test('箱子實拿：現金和拍賣選高的，拍賣要扣手續費', () => {
   // 100 億楓幣 ÷ 2500 萬 = 400 元，扣 5% 剩 380，扣 3% 剩 388
   const nets = { none: 380, silver: 380, gold: 388, diamond: 388, royal: 388 };
   for (const [vip, net] of Object.entries(nets)) close(sale('', 100, { vip }).price, net);
+
+  // 沒被採用時，也要能換算出拍賣實拿多少：12 億 ÷ 2500 萬 = 48 元，扣 3% 剩 46.56
+  close(auctionIncome(12, { ...DEFAULT_SETTINGS, vip: 'gold' }, COST_RULES), 46.56);
 
   assert.deepEqual(sale(385, 100, { vip: 'none' }), { price: 385, channel: 'cash' });
   assert.equal(sale(385, 100, { vip: 'gold' }).channel, 'auction');
