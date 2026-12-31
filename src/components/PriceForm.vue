@@ -42,7 +42,7 @@ const money = (n) => n.toLocaleString(undefined, { maximumFractionDigits: 1 });
             億
           </span>
           <small v-if="!auction[index]">填楓幣售價，自動換算</small>
-          <small v-else-if="!boxes[index].auctionCash">請先填上方的賣幣價格</small>
+          <small v-else-if="!boxes[index].auctionCash">請先到「抽前試算」填賣幣價格</small>
           <span v-else>實拿 <strong>{{ money(boxes[index].auctionCash) }}</strong> 元</span>
         </label>
       </fieldset>

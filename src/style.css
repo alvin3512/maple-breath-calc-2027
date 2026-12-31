@@ -40,6 +40,24 @@ input[type='number'] { appearance: textfield; -moz-appearance: textfield; }
 input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 
+/* 分頁 */
+.tabs { display: flex; gap: 4px; margin-top: 20px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.tabs button { padding: 8px 16px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+.tabs button:hover { color: var(--text); }
+.tabs [aria-current] { background: #d32f3f; color: #fff; }
+.tabs [aria-current]:hover { color: #fff; }
+
+/* 已抽到的生肖 */
+.zodiacs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+.zodiac { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; text-align: center; }
+.zodiac.has { border-color: var(--accent); }
+.stepper { display: flex; }
+.stepper button { flex: none; width: 40px; height: 40px; padding: 0; border: 1px solid var(--muted); background: none; color: inherit; font: inherit; font-size: 1.2rem; cursor: pointer; touch-action: manipulation; }
+.stepper button:first-child { border-radius: 6px 0 0 6px; }
+.stepper button:last-child { border-radius: 0 6px 6px 0; }
+.stepper button:disabled { color: var(--muted); opacity: 0.5; cursor: default; }
+.stepper input { width: 100%; min-width: 0; height: 40px; padding: 0 2px; border: solid var(--muted); border-width: 1px 0; border-radius: 0; background: var(--bg); color: inherit; font: inherit; font-weight: 600; text-align: center; }
+
 /* 售價與結果 */
 .prices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
 .price { display: grid; gap: 8px; align-content: start; }
@@ -103,7 +121,7 @@ legend { padding: 0 0 4px; }
 
 @media (max-width: 520px) {
   .fields { grid-template-columns: minmax(0, 1fr); }
-  .prices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prices, .zodiacs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   section { padding: 16px 12px; }
   th, td, thead th { padding: 10px 3px; font-size: 0.78rem; }
   tbody small { display: block; }

@@ -5,15 +5,16 @@ import CostForm from './components/CostForm.vue';
 import DrawInput from './components/DrawInput.vue';
 import ExpectedTable from './components/ExpectedTable.vue';
 import LuckResult from './components/LuckResult.vue';
+import OwnedExchange from './components/OwnedExchange.vue';
 import PriceForm from './components/PriceForm.vue';
-import { BOXES, COST_RULES, DEFAULT_SETTINGS, EVENT_LABEL } from './data/event.js';
+import { BOXES, COST_RULES, DEFAULT_SETTINGS, EVENT_LABEL, ZODIACS } from './data/event.js';
 import { auctionIncome, bestSale, pointsFor, tenPullCost } from './lib/cost.js';
 
 // 讀取上次輸入的內容；格式不對或瀏覽器不給存就用預設值
-function load(key, fallback) {
+function load(key, fallback, valid = (n) => n === '' || n >= 0) {
   try {
     const saved = JSON.parse(localStorage.getItem(key));
-    const ok = Array.isArray(saved) && saved.length === fallback.length && saved.every((n) => n === '' || n >= 0);
+    const ok = Array.isArray(saved) && saved.length === fallback.length && saved.every((item) => valid(item));
     return ok ? saved : fallback;
   } catch {
     return fallback;
@@ -40,11 +41,21 @@ function save(key, value) {
   }
 }
 
+// 分頁：抽之前先試算，抽完之後看怎麼換
+const TABS = [
+  { id: 'plan', name: '抽前試算' },
+  { id: 'owned', name: '抽完換算' },
+];
+const tab = ref(load('breath-tab', ['plan'], (id) => TABS.some((item) => item.id === id))[0]);
+watch(tab, (value) => save('breath-tab', [value]));
+
 // 多個區塊共用的資料放在最上層
 const prices = ref(load('breath-prices', BOXES.map((box) => box.price)));
 const auctionPrices = ref(load('breath-auction-prices', BOXES.map(() => '')));
 const settings = ref({ ...DEFAULT_SETTINGS, ...loadSettings() });
 const draws = ref(load('breath-draws', [100])[0] || 0);
+const owned = ref(load('breath-owned', ZODIACS.map(() => 0), Number.isInteger));
+watch(owned, (value) => save('breath-owned', value));
 watch(prices, (value) => save('breath-prices', value));
 watch(auctionPrices, (value) => save('breath-auction-prices', value));
 watch(settings, (value) => save('breath-settings', value));
@@ -71,12 +82,24 @@ const totalCost = computed(() => (cost.value.net * pointsFor(draws.value, COST_R
       <p>{{ EVENT_LABEL }}</p>
     </header>
 
-    <CostForm v-model="settings" :cost="cost" />
-    <PriceForm v-model:cash="prices" v-model:auction="auctionPrices" :boxes="boxes" :fee="fee" />
-    <DrawInput v-model="draws" :cost="totalCost" />
-    <LuckResult :draws="draws" :boxes="boxes" :cost="totalCost" />
-    <ExpectedTable :ten-cost="cost.net" />
-    <ChanceCalculator :draws="draws" />
+    <nav class="tabs" aria-label="功能">
+      <button v-for="item in TABS" :key="item.id" type="button" :aria-current="tab === item.id ? 'page' : null" @click="tab = item.id">{{ item.name }}</button>
+    </nav>
+
+    <!-- v-show 只是藏起來，元件還在，所以切換分頁不用重新模擬 -->
+    <div v-show="tab === 'plan'">
+      <CostForm v-model="settings" :cost="cost" />
+      <PriceForm v-model:cash="prices" v-model:auction="auctionPrices" :boxes="boxes" :fee="fee" />
+      <DrawInput v-model="draws" :cost="totalCost" />
+      <LuckResult :draws="draws" :boxes="boxes" :cost="totalCost" />
+      <ExpectedTable :ten-cost="cost.net" />
+      <ChanceCalculator :draws="draws" />
+    </div>
+    <div v-if="tab === 'owned'">
+      <OwnedExchange v-model="owned" :boxes="boxes" />
+      <PriceForm v-model:cash="prices" v-model:auction="auctionPrices" :boxes="boxes" :fee="fee" />
+      <p class="hint">售價和「抽前試算」共用。拍賣手續費與賣幣價格依那一頁的 VIP 等級和設定計算。</p>
+    </div>
 
     <footer>
       假設兌換時可以自己選要用哪些生肖，拍賣售價已扣手續費，現金售價沒有手續費。這是玩家自製工具，與遊戲官方無關，機率與規則請以官方公告為準。
