@@ -24,10 +24,10 @@ npm run build   # 打包到 dist/
 | `src/lib/cost.js` | 儲值折扣、VIP 回饋、楓幣換現金、拍賣手續費 |
 | `src/lib/exchange.js` | `bestExchange` 找最賺的兌換組合，`planExchange` 排出每箱用哪些生肖 |
 | `src/lib/simulate.js` | 模擬抽取；`simulate.worker.js` 讓它在背景執行 |
-| `src/lib/sales.js` | 販賣紀錄的統計：已售出、販賣中的實拿金額與賺賠 |
+| `src/lib/sales.js` | 販賣紀錄的統計：已獲得、未獲得的金額與賺賠 |
 | `src/lib/expected.js` | 第一次湊齊的期望抽數（DP）與機率（排容原理） |
 | `src/App.vue` | 共用狀態，存在 localStorage（`breath-` 開頭） |
-| `src/components/` | 畫面，由上到下：CostForm、PriceForm、DrawInput、LuckResult、ExpectedTable、ChanceCalculator（以上在「抽前試算」分頁）；「抽完換算」分頁有 OwnedExchange，並共用 PriceForm、DrawInput、LuckResult（多傳 `owned`，模擬從已有的氣息繼續抽）；「販賣紀錄」分頁有 DrawInput 和 SalesRecord |
+| `src/components/` | 畫面，由上到下：CostForm、PriceForm、DrawInput、LuckResult、ExpectedTable、ChanceCalculator（以上在「抽前試算」分頁）；「抽完換算」分頁有 OwnedExchange，並共用 PriceForm、DrawInput、LuckResult（多傳 `owned`，模擬從已有的氣息繼續抽）；「販賣紀錄」分頁有 ProfitSummary、DrawInput、SalesRecord、OwnedInput（和 OwnedExchange 共用）、VipInput |
 
 ## 活動規則
 
@@ -44,6 +44,8 @@ npm run build   # 打包到 dist/
 - 每花 1 點數得到的 VIP 點數：無 20、銀牌 20、金牌 30、鑽石 40、皇家 50（「無」和銀牌相同，是刻意的）
 - 回饋換算：300 VIP 點數 → 1 楓葉點數；54 楓葉點數 → 10 億楓幣；2500 萬楓幣 → 1 元。後兩個比值使用者可以改
 - 實際花費 = 儲值現金 − VIP 回饋
+
+- 「販賣紀錄」分頁的花費用儲值現金，VIP 回饋依「還沒賣的 VIP 點數」拆成已獲得和未獲得，不要再用實際花費，會重複扣
 
 ## 箱子售價
 

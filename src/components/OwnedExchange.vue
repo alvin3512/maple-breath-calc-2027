@@ -2,21 +2,11 @@
 import { computed } from 'vue';
 import { ZODIACS } from '../data/event.js';
 import { bestExchange, planExchange } from '../lib/exchange.js';
+import OwnedInput from './OwnedInput.vue';
 
 // 已經抽到的 12 種生肖各有幾個
 const owned = defineModel({ type: Array, required: true });
 const props = defineProps({ boxes: { type: Array, required: true } });
-
-const MAX = 9999;
-const clean = (value) => Math.min(MAX, Math.max(0, Math.floor(Number(value) || 0)));
-function setCount(index, value) {
-  owned.value = owned.value.map((old, i) => (i === index ? clean(value) : old));
-}
-function onInput(index, input) {
-  setCount(index, input.value);
-  // 超過上限時數值可能沒變，Vue 就不會更新畫面，所以自己把欄位改回正確的數字
-  if (input.value !== '' && Number(input.value) !== clean(input.value)) input.value = clean(input.value);
-}
 
 const totalOwned = computed(() => owned.value.reduce((a, b) => a + b, 0));
 const canSell = computed(() => props.boxes.some((box) => box.price > 0));
@@ -46,23 +36,7 @@ const names = (indexes) => indexes.map((i) => ZODIACS[i].name).join(' ');
 </script>
 
 <template>
-  <section>
-    <div class="section-head">
-      <h2>已經抽到的氣息</h2>
-      <button v-if="totalOwned" type="button" class="link" @click="owned = owned.map(() => 0)">全部清除</button>
-    </div>
-    <p class="hint">按 +／− 或直接輸入數量，目前共 {{ totalOwned.toLocaleString() }} 個。</p>
-    <ul class="zodiacs">
-      <li v-for="(zodiac, index) in ZODIACS" :key="zodiac.name" class="zodiac" :class="{ has: owned[index] }">
-        <strong>{{ zodiac.name }}</strong>
-        <div class="stepper">
-          <button type="button" :aria-label="`${zodiac.name}減 1`" :disabled="!owned[index]" @click="setCount(index, owned[index] - 1)">−</button>
-          <input type="number" inputmode="numeric" min="0" :max="MAX" placeholder="0" :aria-label="`${zodiac.name}的數量`" :value="owned[index] || ''" @input="onInput(index, $event.target)" />
-          <button type="button" :aria-label="`${zodiac.name}加 1`" :disabled="owned[index] >= MAX" @click="setCount(index, owned[index] + 1)">+</button>
-        </div>
-      </li>
-    </ul>
-  </section>
+  <OwnedInput v-model="owned" />
 
   <section>
     <h2>最賺的換法</h2>

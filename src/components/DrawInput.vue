@@ -3,6 +3,7 @@
 const draws = defineModel({ type: Number, required: true });
 defineProps({
   cost: { type: Number, required: true },
+  costLabel: { type: String, default: '實際花費' },
   title: { type: String, default: '預計抽取的氣息數量' },
 });
 
@@ -27,7 +28,7 @@ function setDraws(value) {
         :value="draws || ''"
         @input="setDraws($event.target.value)"
       />
-      <span>個，實際花費 {{ Math.round(cost).toLocaleString() }} 元</span>
+      <span>個，{{ costLabel }} {{ Math.round(cost).toLocaleString() }} 元</span>
     </div>
   </section>
 </template>
