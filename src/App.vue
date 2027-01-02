@@ -7,6 +7,7 @@ import ExpectedTable from './components/ExpectedTable.vue';
 import LuckResult from './components/LuckResult.vue';
 import OwnedExchange from './components/OwnedExchange.vue';
 import PriceForm from './components/PriceForm.vue';
+import SalesRecord from './components/SalesRecord.vue';
 import { BOXES, COST_RULES, DEFAULT_SETTINGS, EVENT_LABEL, ZODIACS } from './data/event.js';
 import { auctionIncome, bestSale, pointsFor, tenPullCost } from './lib/cost.js';
 
@@ -33,6 +34,17 @@ function loadSettings() {
     return {};
   }
 }
+function loadSales() {
+  const number = (n) => n === '' || (typeof n === 'number' && n >= 0);
+  try {
+    // 格式不對的紀錄就略過
+    return JSON.parse(localStorage.getItem('breath-sales')).filter(
+      (sale) => Number.isInteger(sale?.id) && BOXES[sale.box] && number(sale.count) && number(sale.total) && ['auction', 'cash'].includes(sale.channel) && typeof sale.sold === 'boolean',
+    );
+  } catch {
+    return [];
+  }
+}
 function save(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
@@ -41,10 +53,11 @@ function save(key, value) {
   }
 }
 
-// 分頁：抽之前先試算，抽完之後看怎麼換
+// 分頁：抽之前先試算，抽完之後看怎麼換，開賣之後記錄賺賠
 const TABS = [
   { id: 'plan', name: '抽前試算' },
   { id: 'owned', name: '抽完換算' },
+  { id: 'sales', name: '販賣紀錄' },
 ];
 const tab = ref(load('breath-tab', ['plan'], (id) => TABS.some((item) => item.id === id))[0]);
 watch(tab, (value) => save('breath-tab', [value]));
@@ -55,6 +68,8 @@ const auctionPrices = ref(load('breath-auction-prices', BOXES.map(() => '')));
 const settings = ref({ ...DEFAULT_SETTINGS, ...loadSettings() });
 const draws = ref(load('breath-draws', [100])[0] || 0);
 const moreDraws = ref(load('breath-more-draws', [100])[0] || 0); // 「抽完換算」分頁：預計再抽幾個
+const sales = ref(loadSales()); // 「販賣紀錄」分頁
+const salesDraws = ref(load('breath-sales-draws', [0])[0] || 0); // 「販賣紀錄」分頁：總共抽了幾個
 // 舊紀錄 breath-owned 的順序是「馬」排第一，現在排最後，所以把第一個移到最後面
 const [oldHorse, ...oldOthers] = load('breath-owned', ZODIACS.map(() => 0), Number.isInteger);
 const owned = ref(load('breath-owned-2027', [...oldOthers, oldHorse], Number.isInteger));
@@ -64,6 +79,8 @@ watch(auctionPrices, (value) => save('breath-auction-prices', value));
 watch(settings, (value) => save('breath-settings', value));
 watch(draws, (value) => save('breath-draws', [value]));
 watch(moreDraws, (value) => save('breath-more-draws', [value]));
+watch(sales, (value) => save('breath-sales', value));
+watch(salesDraws, (value) => save('breath-sales-draws', [value]));
 
 // 由上面的資料推算出來的，用 computed
 // boxes 的 price 是實拿金額：現金和拍賣取高的，拍賣已扣手續費
@@ -79,6 +96,7 @@ const cost = computed(() => tenPullCost(settings.value, COST_RULES));
 const costOf = (count) => (cost.value.net * pointsFor(count, COST_RULES)) / COST_RULES.points;
 const totalCost = computed(() => costOf(draws.value));
 const moreCost = computed(() => costOf(moreDraws.value));
+const salesCost = computed(() => costOf(salesDraws.value));
 </script>
 
 <template>
@@ -107,6 +125,11 @@ const moreCost = computed(() => costOf(moreDraws.value));
       <p class="hint">售價和「抽前試算」共用。拍賣手續費與賣幣價格依那一頁的 VIP 等級和設定計算。</p>
       <DrawInput v-model="moreDraws" title="預計再抽的氣息數量" :cost="moreCost" />
       <LuckResult :draws="moreDraws" :boxes="boxes" :cost="moreCost" :owned="owned" />
+    </div>
+    <div v-if="tab === 'sales'">
+      <DrawInput v-model="salesDraws" title="總共抽了幾個氣息" :cost="salesCost" />
+      <SalesRecord v-model="sales" :settings="settings" :cost="salesCost" :fee="fee" />
+      <p class="hint">花費、手續費與賣幣價格依「抽前試算」的儲值與 VIP 設定計算。紀錄只存在這個瀏覽器。</p>
     </div>
 
     <footer>
