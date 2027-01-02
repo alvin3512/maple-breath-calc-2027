@@ -13,12 +13,13 @@ function createRandom(seed) {
 
 /**
  * 模擬 samples 個人，每個人都用最賺的方式兌換。
+ * owned 是抽之前就有的生肖（各幾個），會和新抽到的合在一起兌換；不給就是從零開始。
  * 超過 timeLimit 毫秒就提早停止，只用已經跑完的次數。
  *
  * 回傳 { results, finished }，results 依回收金額由多到少排序，
- * 每一筆是 { total: 回收金額, counts: 抽到的生肖, amounts: 各換幾箱 }
+ * 每一筆是 { total: 回收金額, counts: 全部的生肖（含 owned）, amounts: 各換幾箱 }
  */
-export function simulate({ probs, boxes, draws, samples, timeLimit = Infinity, seed = 1, onProgress = () => {} }) {
+export function simulate({ probs, boxes, draws, samples, owned = probs.map(() => 0), timeLimit = Infinity, seed = 1, onProgress = () => {} }) {
   const random = createRandom(seed);
   // 機率高的先比對，抽起來比較快
   const order = probs.map((_, i) => i).sort((x, y) => probs[y] - probs[x]);
@@ -27,7 +28,7 @@ export function simulate({ probs, boxes, draws, samples, timeLimit = Infinity, s
 
   const results = [];
   while (results.length < samples) {
-    const counts = probs.map(() => 0);
+    const counts = [...owned];
     for (let n = 0; n < draws; n++) {
       let point = random();
       let k = 0;

@@ -33,3 +33,22 @@ test('取出前 10%、前 50%', () => {
   assert.equal(pickTop(list, 0.1), 10);
   assert.equal(pickTop(list, 0.5), 50);
 });
+
+test('從已有的氣息繼續抽：數量會累加，而且不會改到原本的資料', () => {
+  const owned = [1, 0, 2, 1, 1, 1, 16, 15, 27, 75, 85, 90];
+  const before = [...owned];
+  const { results } = simulate({ probs, boxes: BOXES, draws: 50, samples: 200, owned });
+  for (const { counts } of results) {
+    assert.equal(counts.reduce((a, b) => a + b), 314 + 50);
+    counts.forEach((count, i) => assert.ok(count >= before[i]));
+  }
+  assert.deepEqual(owned, before);
+});
+
+test('只差猴就能換超越：再抽 100 次換到的機率接近 1 − (1 − 0.26%)^100', () => {
+  const owned = ZODIACS.map((z) => (z.name === '猴' ? 0 : 1));
+  const boxes = BOXES.map((box) => ({ ...box, price: box.need === 12 ? 700 : 0 }));
+  const { results } = simulate({ probs, boxes, draws: 100, samples: 20000, owned });
+  const rate = results.filter((r) => r.amounts[3] > 0).length / results.length;
+  assert.ok(Math.abs(rate - (1 - 0.9974 ** 100)) < 0.01);
+});

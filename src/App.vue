@@ -54,6 +54,7 @@ const prices = ref(load('breath-prices', BOXES.map((box) => box.price)));
 const auctionPrices = ref(load('breath-auction-prices', BOXES.map(() => '')));
 const settings = ref({ ...DEFAULT_SETTINGS, ...loadSettings() });
 const draws = ref(load('breath-draws', [100])[0] || 0);
+const moreDraws = ref(load('breath-more-draws', [100])[0] || 0); // 「抽完換算」分頁：預計再抽幾個
 // 舊紀錄 breath-owned 的順序是「馬」排第一，現在排最後，所以把第一個移到最後面
 const [oldHorse, ...oldOthers] = load('breath-owned', ZODIACS.map(() => 0), Number.isInteger);
 const owned = ref(load('breath-owned-2027', [...oldOthers, oldHorse], Number.isInteger));
@@ -62,6 +63,7 @@ watch(prices, (value) => save('breath-prices', value));
 watch(auctionPrices, (value) => save('breath-auction-prices', value));
 watch(settings, (value) => save('breath-settings', value));
 watch(draws, (value) => save('breath-draws', [value]));
+watch(moreDraws, (value) => save('breath-more-draws', [value]));
 
 // 由上面的資料推算出來的，用 computed
 // boxes 的 price 是實拿金額：現金和拍賣取高的，拍賣已扣手續費
@@ -74,7 +76,9 @@ const boxes = computed(() =>
 );
 const fee = computed(() => COST_RULES.vipLevels.find((level) => level.id === settings.value.vip)?.auctionFee ?? 0);
 const cost = computed(() => tenPullCost(settings.value, COST_RULES));
-const totalCost = computed(() => (cost.value.net * pointsFor(draws.value, COST_RULES)) / COST_RULES.points);
+const costOf = (count) => (cost.value.net * pointsFor(count, COST_RULES)) / COST_RULES.points;
+const totalCost = computed(() => costOf(draws.value));
+const moreCost = computed(() => costOf(moreDraws.value));
 </script>
 
 <template>
@@ -101,6 +105,8 @@ const totalCost = computed(() => (cost.value.net * pointsFor(draws.value, COST_R
       <OwnedExchange v-model="owned" :boxes="boxes" />
       <PriceForm v-model:cash="prices" v-model:auction="auctionPrices" :boxes="boxes" :fee="fee" />
       <p class="hint">售價和「抽前試算」共用。拍賣手續費與賣幣價格依那一頁的 VIP 等級和設定計算。</p>
+      <DrawInput v-model="moreDraws" title="預計再抽的氣息數量" :cost="moreCost" />
+      <LuckResult :draws="moreDraws" :boxes="boxes" :cost="moreCost" :owned="owned" />
     </div>
 
     <footer>

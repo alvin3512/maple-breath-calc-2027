@@ -1,7 +1,10 @@
 <script setup>
 // 預計抽幾次
 const draws = defineModel({ type: Number, required: true });
-defineProps({ cost: { type: Number, required: true } });
+defineProps({
+  cost: { type: Number, required: true },
+  title: { type: String, default: '預計抽取的氣息數量' },
+});
 
 const MAX = 100000;
 function setDraws(value) {
@@ -11,7 +14,7 @@ function setDraws(value) {
 
 <template>
   <section>
-    <h2>預計抽取的氣息數量</h2>
+    <h2>{{ title }}</h2>
     <div class="draws">
       <input
         type="number"
@@ -20,7 +23,7 @@ function setDraws(value) {
         :max="MAX"
         step="10"
         placeholder="0"
-        aria-label="預計抽取的氣息數量"
+        :aria-label="title"
         :value="draws || ''"
         @input="setDraws($event.target.value)"
       />

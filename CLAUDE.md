@@ -26,7 +26,7 @@ npm run build   # 打包到 dist/
 | `src/lib/simulate.js` | 模擬抽取；`simulate.worker.js` 讓它在背景執行 |
 | `src/lib/expected.js` | 第一次湊齊的期望抽數（DP）與機率（排容原理） |
 | `src/App.vue` | 共用狀態，存在 localStorage（`breath-` 開頭） |
-| `src/components/` | 畫面，由上到下：CostForm、PriceForm、DrawInput、LuckResult、ExpectedTable、ChanceCalculator（以上在「抽前試算」分頁）；OwnedExchange 在「抽完換算」分頁，和 PriceForm 共用售價 |
+| `src/components/` | 畫面，由上到下：CostForm、PriceForm、DrawInput、LuckResult、ExpectedTable、ChanceCalculator（以上在「抽前試算」分頁）；「抽完換算」分頁有 OwnedExchange，並共用 PriceForm、DrawInput、LuckResult（多傳 `owned`，模擬從已有的氣息繼續抽） |
 
 ## 活動規則
 
@@ -54,7 +54,8 @@ npm run build   # 打包到 dist/
 
 - 10,000 次，超過 1 分鐘就提早停止，並在頁面註明實際次數
 - 依回收金額由多到少排序，取五個位置：前 10% 超級歐洲人、30% 歐洲人、50% 正常人、70% 非洲人、90% 超級非洲人
-- 只有抽數或實際售價改變才需要重新模擬；花費改變只要重算賺賠
+- 繼續抽的賺賠 = 抽完後總回收 − 現在就換的金額 − 繼續抽的花費
+- 只有抽數、實際售價或已有的氣息改變才需要重新模擬；花費改變只要重算賺賠
 
 ## 還沒確認的事
 
